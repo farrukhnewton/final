@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farrukh Yaqoob - Medical Coder</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" xintegrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f0f4f8; /* Light blue-gray background */
+        }
+        .header-bg {
+            background: linear-gradient(90deg, #005c97, #363795); /* Professional blue gradient */
+        }
+        .sidebar {
+            background-color: #ffffff;
+            border-right: 1px solid #e2e8f0;
+            transition: transform 0.3s ease-in-out;
+        }
+        .main-content {
+            background-color: #f8fafc;
+        }
+        .table-container {
+            max-height: calc(100vh - 350px); /* Adjust height for more content */
+            overflow-y: auto;
+        }
+        .sticky-header th {
+            position: sticky;
+            top: 0;
+            background-color: #eef2f7; /* Lighter header for table */
+            z-index: 10;
+        }
+        .sortable:hover {
+            cursor: pointer;
+            background-color: #dbeafe;
+        }
+        .sort-icon {
+            opacity: 0.5;
+            transition: opacity 0.2s ease-in-out;
+        }
+        .sortable:hover .sort-icon {
+            opacity: 1;
+        }
+        .sidebar-item {
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+        .sidebar-item:hover {
+            background-color: #f1f5f9;
+            border-left-color: #3b82f6;
+        }
+        .sidebar-item.active {
+            background-color: #e0f2fe;
+            border-left-color: #0284c7;
+            color: #0c4a6e;
+            font-weight: 600;
+        }
+        .header-name {
+            font-family: 'Poppins', sans-serif;
+        }
+        /* Mobile Sidebar */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100%;
+                z-index: 40;
+                transform: translateX(-100%);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .sidebar-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0,0,0,0.5);
+                z-index: 30;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased text-gray-800">
+
+    <div id="sidebar-overlay" class="sidebar-overlay hidden md:hidden" onclick="toggleSidebar()"></div>
+
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="w-64 sidebar flex-shrink-0 flex flex-col">
+            <div class="p-6 flex justify-between items-center">
+                <h2 class="text-xl font-bold text-gray-700">Specialties</h2>
+                <button class="md:hidden text-gray-600 hover:text-gray-800" onclick="toggleSidebar()">
+                    <i class="fas fa-times fa-lg"></i>
+                </button>
+            </div>
+            <nav class="mt-2">
+                <a href="#" id="all-tab" class="sidebar-item active flex items-center py-3 px-6 text-gray-600" onclick="filterBySpecialty('all')">
+                    <i class="fas fa-globe-americas w-6 mr-3"></i> All Procedures
+                </a>
+                <a href="#" id="pain-tab" class="sidebar-item flex items-center py-3 px-6 text-gray-600" onclick="filterBySpecialty('pain')">
+                    <i class="fas fa-head-side-virus w-6 mr-3"></i> Pain Management
+                </a>
+                <a href="#" id="ortho-tab" class="sidebar-item flex items-center py-3 px-6 text-gray-600" onclick="filterBySpecialty('ortho')">
+                    <i class="fas fa-bone w-6 mr-3"></i> Orthopedics
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Header Section -->
+            <header class="header-bg shadow-lg z-20">
+                <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+                    <div class="flex items-center">
+                        <button class="md:hidden text-white mr-4" onclick="toggleSidebar()">
+                            <i class="fas fa-bars fa-lg"></i>
+                        </button>
+                        <div>
+                            <h1 class="text-2xl md:text-4xl font-bold text-white tracking-tight header-name">Farrukh Yaqoob</h1>
+                            <p class="text-blue-200 text-md md:text-lg">Professional Medical Coder</p>
+                        </div>
+                    </div>
+                    <div class="flex space-x-3 md:space-x-5">
+                         <a href="tel:+923040440144" class="text-white hover:text-blue-300 transition-colors duration-300 transform hover:scale-110" aria-label="Call">
+                            <i class="fas fa-phone-alt fa-lg md:fa-2x"></i>
+                        </a>
+                        <a href="mailto:farrukhnewton@gmail.com" class="text-white hover:text-blue-300 transition-colors duration-300 transform hover:scale-110" aria-label="Email">
+                            <i class="fas fa-envelope fa-lg md:fa-2x"></i>
+                        </a>
+                        <a href="http://www.linkedin.com/in/farrukhreal" target="_blank" rel="noopener noreferrer" class="text-white hover:text-blue-300 transition-colors duration-300 transform hover:scale-110" aria-label="LinkedIn">
+                            <i class="fab fa-linkedin fa-lg md:fa-2x"></i>
+                        </a>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <main class="flex-1 overflow-x-hidden overflow-y-auto main-content p-4 md:p-6">
+                 <!-- Welcome Section -->
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6 border-l-4 border-blue-500">
+                    <h2 class="text-2xl font-bold text-gray-800">Welcome to the ASC Coding Reference</h2>
+                    <p class="text-gray-600 mt-2">This is an interactive tool to quickly find ASC coding information. Use the sidebar to filter by specialty or the search bar below to find any procedure, CPT code, or diagnosis.</p>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-xl overflow-hidden">
+                    <div class="p-6 border-b border-gray-200">
+                        <h2 id="table-title" class="text-2xl font-bold text-gray-700 mb-2">All ASC Procedures</h2>
+                        <div class="relative mt-4">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3">
+                                <i class="fas fa-search text-gray-400"></i>
+                            </span>
+                            <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="Search procedures, codes, or diagnoses..." class="w-full pl-10 pr-4 py-2 border rounded-lg text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table id="dataTable" class="min-w-full bg-white">
+                            <thead class="sticky-header">
+                                <tr>
+                                    <th class="py-3 px-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider sortable" onclick="sortTable(0)">Procedure <i class="fas fa-sort sort-icon"></i></th>
+                                    <th class="py-3 px-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider sortable" onclick="sortTable(1)">Procedure CPT <i class="fas fa-sort sort-icon"></i></th>
+                                    <th class="py-3 px-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Imaging / Medication CPT</th>
+                                    <th class="py-3 px-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Diagnosis</th>
+                                    <th class="py-3 px-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Auth Guidelines</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody" class="text-gray-700 divide-y divide-gray-200">
+                                <!-- Data will be dynamically inserted here -->
+                            </tbody>
+                        </table>
+                        <div id="no-results" class="hidden text-center p-10 text-gray-500">
+                            <i class="fas fa-exclamation-circle fa-3x mb-4"></i>
+                            <p class="text-xl">No results found.</p>
+                            <p>Try adjusting your search or specialty filter.</p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const csvData = `ASC Procedures ,Procedure CPT Codes,Imaging CPT /                    Medication CPT,DIAGNOSIS,AUTH GUIDELINES 
+,PAIN MANAGMENT CPTs AND GUIDELINES,,,
+SI Joint Injections,27096,included in cpt,M53.3 only,only submit 27096 for wc                                                                      no imaging cpt should be submit
+carpal tunnel injections ,20526,77002 and/or 76942,"G56.01 (Carpal tunnel syndrome, right upper limb)                                         G56.02 (Carpal tunnel syndrome, left upper limb)",Read the request and submit imaging CPTs along with 20526
+hip joint injection with Fluoroscopic Guidance,20610,73525,"M25.551 (pain in right hip)                          M25.552 (pain in left hip)",submit 73525 along with 20610                                                     **always look closely for imaging type if only fluoroscpoic imaging requested then submit only 73525 along with 20610**
+hip joint injection with Ultrasound Guidance and Fluoroscopic Guidance,20611,73525,"M25.551 (pain in right hip)                          M25.552 (pain in left hip)","submit 73525 along with 20611                                                        **always look closely for imaging type if ultrasound and  fluoroscpoic imaging requested then submit CPT 20611 and 73525"
+Intra-Articular Joint Injection with Fluoroscopic Guidance,20605,77002,"M25.511 (Pain in right shoulder)                                                         M25.512 (Pain in left shoulder)                                                         M25.521 (Pain in right elbow)                                                                M25.522 (Pain in left elbow)                                                                M25.531 (Pain in right wrist)                                                                  M25.532 (Pain in left wrist)                                                                    M25.541 (Pain in right hand)                                                                  M25.542 (Pain in left hand)                                                                   M25.571 (Pain in right ankle)                                                                   M25.572 (Pain in left ankle)",submit 77002 along with 20605
+Intra-Articular Joint Injection with Ultrasound Guidance,20606,76942,"M25.511 (Pain in right shoulder)                                                         M25.512 (Pain in left shoulder)                                                         M25.521 (Pain in right elbow)                                                                M25.522 (Pain in left elbow)                                                                M25.531 (Pain in right wrist)                                                                  M25.532 (Pain in left wrist)                                                                    M25.541 (Pain in right hand)                                                                  M25.542 (Pain in left hand)                                                                   M25.571 (Pain in right ankle)                                                                   M25.572 (Pain in left ankle)",submit 76942 along with 20606
+Epidural Steroid Injection with Fluoroscopic Guidance,62321,77003,"M54.12 (Cervicalgia)                                                                       M54.16 (Lumbago)                                                                               M51.26 (Other specified intervertebral disc displacement, lumbar region)     M51.27 (Other specified intervertebral disc displacement, lumbosacral region)                                                                       M54.14 (Radiculopathy, thoracic region)                                                    M54.15 (Radiculopathy, lumbosacral region)                                              M54.17 (Radiculopathy, lumbosacral region)","submit 77003 along with 62321                                                                 **always look for level of spine if cervical or thoracic then submit 62320 and if lumbar or sacral then submit 62322**"
+Epidural Steroid Injection with Fluoroscopic Guidance,62323,77003,"M54.12 (Cervicalgia)                                                                       M54.16 (Lumbago)                                                                               M51.26 (Other specified intervertebral disc displacement, lumbar region)     M51.27 (Other specified intervertebral disc displacement, lumbosacral region)                                                                       M54.14 (Radiculopathy, thoracic region)                                                    M54.15 (Radiculopathy, lumbosacral region)                                              M54.17 (Radiculopathy, lumbosacral region)","submit 77003 along with 62323                                                                 **always look for level of spine if cervical or thoracic then submit 62320 and if lumbar or sacral then submit 62322**"
+Transforaminal Epidural Steroid Injection with Fluoroscopic Guidance,64479,77003,"M54.12 (Cervicalgia)                                                                       M54.16 (Lumbago)                                                                               M51.26 (Other specified intervertebral disc displacement, lumbar region)     M51.27 (Other specified intervertebral disc displacement, lumbosacral region)                                                                       M54.14 (Radiculopathy, thoracic region)                                                    M54.15 (Radiculopathy, lumbosacral region)                                              M54.17 (Radiculopathy, lumbosacral region)","submit 77003 along with 64479                                                                 **always look for level of spine if cervical or thoracic then submit 64479 and if lumbar or sacral then submit 64483**"
+Transforaminal Epidural Steroid Injection with Fluoroscopic Guidance,64480,77003,"M54.12 (Cervicalgia)                                                                       M54.16 (Lumbago)                                                                               M51.26 (Other specified intervertebral disc displacement, lumbar region)     M51.27 (Other specified intervertebral disc displacement, lumbosacral region)                                                                       M54.14 (Radiculopathy, thoracic region)                                                    M54.15 (Radiculopathy, lumbosacral region)                                              M54.17 (Radiculopathy, lumbosacral region)","submit 77003 along with 64480                                                                 **always look for level of spine if cervical or thoracic then submit 64479 and if lumbar or sacral then submit 64483**"
+Transforaminal Epidural Steroid Injection with Fluoroscopic Guidance,64483,77003,"M54.12 (Cervicalgia)                                                                       M54.16 (Lumbago)                                                                               M51.26 (Other specified intervertebral disc displacement, lumbar region)     M51.27 (Other specified intervertebral disc displacement, lumbosacral region)                                                                       M54.14 (Radiculopathy, thoracic region)                                                    M54.15 (Radiculopathy, lumbosacral region)                                              M54.17 (Radiculopathy, lumbosacral region)","submit 77003 along with 64483                                                                 **always look for level of spine if cervical or thoracic then submit 64479 and if lumbar or sacral then submit 64483**"
+Transforaminal Epidural Steroid Injection with Fluoroscopic Guidance,64484,77003,"M54.12 (Cervicalgia)                                                                       M54.16 (Lumbago)                                                                               M51.26 (Other specified intervertebral disc displacement, lumbar region)     M51.27 (Other specified intervertebral disc displacement, lumbosacral region)                                                                       M54.14 (Radiculopathy, thoracic region)                                                    M54.15 (Radiculopathy, lumbosacral region)                                              M54.17 (Radiculopathy, lumbosacral region)","submit 77003 along with 64484                                                                 **always look for level of spine if cervical or thoracic then submit 64479 and if lumbar or sacral then submit 64483**"
+Trigger Point Injection,20552,no imaging CPT,"M79.10 (Myalgia, unspecified site)                                                               M79.11 (Myalgia of mastication muscle)                                                         M79.12 (Myalgia of auxiliary muscles, head and neck)                                   M79.18 (Myalgia, other specified site)",no imaging cpt should be submit
+Trigger Point Injection,20553,no imaging CPT,"M79.10 (Myalgia, unspecified site)                                                               M79.11 (Myalgia of mastication muscle)                                                         M79.12 (Myalgia of auxiliary muscles, head and neck)                                   M79.18 (Myalgia, other specified site)",no imaging cpt should be submit
+Medial Branch Block with Fluoroscopic Guidance,64490,77003,"M54.12 (Cervicalgia)                                                                       M54.16 (Lumbago)                                                                               M51.26 (Other specified intervertebral disc displacement, lumbar region)     M51.27 (Other specified intervertebral disc displacement, lumbosacral region)                                                                       M54.14 (Radiculopathy, thoracic region)                                                    M54.15 (Radiculopathy, lumbosacral region)                                              M54.17 (Radiculopathy, lumbosacral region)","submit 77003 along with 64490                                                                 **always look for level of spine if cervical or thoracic then submit 64490 and if lumbar or sacral then submit 64493**"
+Medial Branch Block with Fluoroscopic Guidance,64491,77003,"M54.12 (Cervicalgia)                                                                       M54.16 (Lumbago)                                                                               M51.26 (Other specified intervertebral disc displacement, lumbar region)     M51.27 (Other specified intervertebral disc displacement, lumbosacral region)                                                                       M54.14 (Radiculopathy, thoracic region)                                                    M54.15 (Radiculopathy, lumbosacral region)                                              M54.17 (Radiculopathy, lumbosacral region)","submit 77003 along with 64491                                                                 **always look for level of spine if cervical or thoracic then submit 64490 and if lumbar or sacral then submit 64493**"
+Medial Branch Block with Fluoroscopic Guidance,64492,77003,"M54.12 (Cervicalgia)                                                                       M54.16 (Lumbago)                                                                               M51.26 (Other specified intervertebral disc displacement, lumbar region)     M51.27 (Other specified intervertebral disc displacement, lumbosacral region)                                                                       M54.14 (Radiculopathy, thoracic region)                                                    M54.15 (Radiculopathy, lumbosacral region)                                              M54.17 (Radiculopathy, lumbosacral region)","submit 77003 along with 64492                                                                 **always look for level of spine if cervical or thoracic then submit 64490 and if lumbar or sacral then submit 64493**"
+Medial Branch Block with Fluoroscopic Guidance,64493,77003,"M54.12 (Cervicalgia)                                                                       M54.16 (Lumbago)                                                                               M51.26 (Other specified intervertebral disc displacement, lumbar region)     M51.27 (Other specified intervertebral disc displacement, lumbosacral region)                                                                       M54.14 (Radiculopathy, thoracic region)                                                    M54.15 (Radiculopathy, lumbosacral region)                                              M54.17 (Radiculopathy, lumbosacral region)","submit 77003 along with 64493                                                                 **always look for level of spine if cervical or thoracic then submit 64490 and if lumbar or sacral then submit 64493**"
+Medial Branch Block with Fluoroscopic Guidance,64494,77003,"M54.12 (Cervicalgia)                                                                       M54.16 (Lumbago)                                                                               M51.26 (Other specified intervertebral disc displacement, lumbar region)     M51.27 (Other specified intervertebral disc displacement, lumbosacral region)                                                                       M54.14 (Radiculopathy, thoracic region)                                                    M54.15 (Radiculopathy, lumbosacral region)                                              M54.17 (Radiculopathy, lumbosacral region)","submit 77003 along with 64494                                                                 **always look for level of spine if cervical or thoracic then submit 64490 and if lumbar or sacral then submit 64493**"
+Medial Branch Block with Fluoroscopic Guidance,64495,77003,"M54.12 (Cervicalgia)                                                                       M54.16 (Lumbago)                                                                               M51.26 (Other specified intervertebral disc displacement, lumbar region)     M51.27 (Other specified intervertebral disc displacement, lumbosacral region)                                                                       M54.14 (Radiculopathy, thoracic region)                                                    M54.15 (Radiculopathy, lumbosacral region)                                              M54.17 (Radiculopathy, lumbosacral region)","submit 77003 along with 64495                                                                 **always look for level of spine if cervical or thoracic then submit 64490 and if lumbar or sacral then submit 64493**"
+Radiofrequency Ablation with Fluoroscopic Guidance,64633,77003,"M54.12 (Cervicalgia)                                                                       M54.16 (Lumbago)                                                                               M51.26 (Other specified intervertebral disc displacement, lumbar region)     M51.27 (Other specified intervertebral disc displacement, lumbosacral region)                                                                       M54.14 (Radiculopathy, thoracic region)                                                    M54.15 (Radiculopathy, lumbosacral region)                                              M54.17 (Radiculopathy, lumbosacral region)","submit 77003 along with 64633                                                                 **always look for level of spine if cervical or thoracic then submit 64633 and if lumbar or sacral then submit 64635**"
+Radiofrequency Ablation with Fluoroscopic Guidance,64634,77003,"M54.12 (Cervicalgia)                                                                       M54.16 (Lumbago)                                                                               M51.26 (Other specified intervertebral disc displacement, lumbar region)     M51.27 (Other specified intervertebral disc displacement, lumbosacral region)                                                                       M54.14 (Radiculopathy, thoracic region)                                                    M54.15 (Radiculopathy, lumbosacral region)                                              M54.17 (Radiculopathy, lumbosacral region)","submit 77003 along with 64634                                                                 **always look for level of spine if cervical or thoracic then submit 64633 and if lumbar or sacral then submit 64635**"
+Radiofrequency Ablation with Fluoroscopic Guidance,64635,77003,"M54.12 (Cervicalgia)                                                                       M54.16 (Lumbago)                                                                               M51.26 (Other specified intervertebral disc displacement, lumbar region)     M51.27 (Other specified intervertebral disc displacement, lumbosacral region)                                                                       M54.14 (Radiculopathy, thoracic region)                                                    M54.15 (Radiculopathy, lumbosacral region)                                              M54.17 (Radiculopathy, lumbosacral region)","submit 77003 along with 64635                                                                 **always look for level of spine if cervical or thoracic then submit 64633 and if lumbar or sacral then submit 64635**"
+Radiofrequency Ablation with Fluoroscopic Guidance,64636,77003,"M54.12 (Cervicalgia)                                                                       M54.16 (Lumbago)                                                                               M51.26 (Other specified intervertebral disc displacement, lumbar region)     M51.27 (Other specified intervertebral disc displacement, lumbosacral region)                                                                       M54.14 (Radiculopathy, thoracic region)                                                    M54.15 (Radiculopathy, lumbosacral region)                                              M54.17 (Radiculopathy, lumbosacral region)","submit 77003 along with 64636                                                                 **always look for level of spine if cervical or thoracic then submit 64633 and if lumbar or sacral then submit 64635**"
+,ORTHOPEDICS CPTs AND GUIDELINES,,,
+"Arthroscopy, shoulder, surgical; capsulorrhaphy",29806                         RVUs = 25.13,imaging included in procedure CPT,,"29806 is a ""separate procedure""; if it is performed with another procedure, it should not be billed"
+"Arthroscopy, shoulder, surgical; repair of SLAP lesion",29807                         RVUs = 28.16,imaging included in procedure CPT,,
+"Arthroscopy, shoulder, surgical; decompression of subacromial space with partial acromioplasty, with or without coracoacromial release",29826                         RVUs = 23.41,imaging included in procedure CPT,,
+"Arthroscopy, shoulder, surgical; with rotator cuff repair",29827                         RVUs = 29.58,imaging included in procedure CPT,,""Do not report 29827 in conjunction with 29826"" is stated in the CPT manual"
+"Arthroscopy, shoulder, surgical; biceps tenodesis",29828                         RVUs = 26.65,imaging included in procedure CPT,,
+"Arthroscopy, knee, surgical; for removal of loose body or foreign body (eg, osteochondritis dissecans fragmentation, chondral fragmentation)",29874                         RVUs = 18.00,imaging included in procedure CPT,,
+"Arthroscopy, knee, surgical; synovectomy, limited (eg, plica or shelf resection) (separate procedure)",29875                         RVUs = 17.50,imaging included in procedure CPT,,
+"Arthroscopy, knee, surgical; synovectomy, major, 2 or more compartments (eg, medial or lateral)",29876                         RVUs = 20.37,imaging included in procedure CPT,,
+"Arthroscopy, knee, surgical; debridement/shaving of articular cartilage (chondroplasty)",29877                         RVUs = 18.17,imaging included in procedure CPT,,
+"Arthroscopy, knee, surgical; with lateral release",29873                         RVUs = 18.23,imaging included in procedure CPT,,
+"Arthroscopy, knee, surgical; abrasion arthroplasty (includes chondroplasty where necessary) or multiple drilling or microfracture",29879                         RVUs = 20.00,imaging included in procedure CPT,,
+"Arthroscopy, knee, surgical; with meniscectomy (medial AND lateral, including any meniscal shaving) including debridement/shaving of articular cartilage (chondroplasty), same or separate compartment(s), when performed",29880                         RVUs = 20.80,imaging included in procedure CPT,,
+"Arthroscopy, knee, surgical; with meniscectomy (medial OR lateral, including any meniscal shaving) including debridement/shaving of articular cartilage (chondroplasty), same or separate compartment(s), when performed",29881                         RVUs = 18.23,imaging included in procedure CPT,,
+"Arthroscopy, knee, surgical; with meniscus repair (medial OR lateral)",29882                         RVUs = 25.00,imaging included in procedure CPT,,
+"Arthroscopy, knee, surgical; with meniscus repair (medial AND lateral)",29883                         RVUs = 28.00,imaging included in procedure CPT,,
+"Arthroscopy, knee, surgical; with drilling for intact osteochondritis dissecans lesion with internal fixation",29886                         RVUs = 25.00,imaging included in procedure CPT,,
+"Arthroscopy, knee, surgical; with drilling for intact osteochondritis dissecans lesion",29887                         RVUs = 22.00,imaging included in procedure CPT,,
+"Arthroscopically aided anterior cruciate ligament repair/augmentation or reconstruction",29888                         RVUs = 30.00,imaging included in procedure CPT,,
+"Arthroscopically aided posterior cruciate ligament repair/augmentation or reconstruction",29889                         RVUs = 35.00,imaging included in procedure CPT,,
+"Endoscopic carpal tunnel release",29848                         RVUs = 15.00,imaging included in procedure CPT,,
+"Excision of ganglion cyst, dorsal or volar",25111                         RVUs = 12.00,imaging included in procedure CPT,,
+"Radical excision of bursa, synovia of wrist, or forearm tendon sheaths",25115                         RVUs = 15.00,imaging included in procedure CPT,,
+"Excision of lesion of tendon sheath or capsule (eg, cyst, mucous cyst, or ganglion), hand or finger",26160                         RVUs = 10.00,imaging included in procedure CPT,,
+"Excision of tendon, palm, flexor, single",26180                         RVUs = 12.00,imaging included in procedure CPT,,
+"Release of trigger finger",26055                         RVUs = 10.00,imaging included in procedure CPT,,
+"Dupuytren's contracture release",26040                         RVUs = 15.00,imaging included in procedure CPT,,
+"Correction, hallux valgus with bunionectomy, with sesamoidectomy when performed; simple exostectomy (eg, Silver type procedure)",28292                           RVUs = 15.65,imaging included in procedure CPT,,
+"Correction, hallux valgus with bunionectomy, with sesamoidectomy when performed; with Keller, McBride, or Mayo type procedure",28296                           RVUs = 18.17,imaging included in procedure CPT,,
+"Correction, hallux valgus with bunionectomy, with sesamoidectomy when performed; with proximal metatarsal osteotomy, any method",28297                           RVUs = 24.79,imaging included in procedure CPT,,
+"Correction, hallux valgus with bunionectomy, with sesamoidectomy when performed; with double osteotomy, any method",28299                           RVUs = 18.17,imaging included in procedure CPT,,
+"Osteotomy; calcaneus (eg, Dwyer or Chambers type procedure), with or without internal fixation",28300                         RVUs = 19.88,imaging included in procedure CPT,,
+"Reconstruction, angular deformity of toe, soft tissue procedures only (eg, overlapping second toe, fifth toe, curly toes)",28313                          RVUs = 11.15,imaging included in procedure CPT,,
+"Sesamoidectomy, first toe (separate procedure)",28315                          RVUs = 9.98,imaging included in procedure CPT,,
+"Removal of implant; deep (eg, buried wire, pin, screw, metal band, nail, rod or plate)",20680                          RVUs = 12.80,imaging included in procedure CPT,,
+"Excision of nail and nail matrix, partial or complete (eg, ingrown or deformed nail), for permanent removal",11750                           RVUs = 3.07,imaging included in procedure CPT,,
+"Arthrodesis, great toe; metatarsophalangeal joint",28750                           RVUs = 17.50,imaging included in procedure CPT,,
+"Arthrodesis, great toe; interphalangeal joint",28755                          RVUs = 10.29,imaging included in procedure CPT,,`;
+
+        // --- SCRIPT LOGIC ---
+
+        // Function to parse raw CSV text into an array of objects
+        function parseCSV(csv) {
+            const lines = csv.split('\n');
+            const result = [];
+            const headers = lines[0].split(',').map(h => h.trim());
+            for (let i = 1; i < lines.length; i++) {
+                if (lines[i].trim() === '') continue;
+                const values = lines[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
+                const obj = {};
+                for (let j = 0; j < headers.length; j++) {
+                    let value = (values[j] || '').trim().replace(/^"|"$/g, '');
+                    // Use the trimmed header as the key
+                    obj[headers[j]] = value.replace(/\s\s+/g, ' ').trim();
+                }
+                result.push(obj);
+            }
+            return result;
+        }
+
+        // Function to populate the HTML table from the parsed data
+        function populateTable(data) {
+            const tableBody = document.getElementById('tableBody');
+            tableBody.innerHTML = ''; // Clear existing table data
+            let currentSpecialty = 'pain'; 
+
+            data.forEach(row => {
+                const tr = document.createElement('tr');
+                // CORRECTED: Removed trailing spaces from keys to match the parsed CSV headers.
+                const procedure = row['ASC Procedures'];
+                const cptCode = row['Procedure CPT Codes'];
+
+                // This logic correctly identifies header rows based on their unique structure in the CSV.
+                // Added a check to ensure 'procedure' is not undefined before calling .trim()
+                if (procedure !== undefined && !procedure.trim() && cptCode && cptCode.includes('GUIDELINES')) {
+                    if (cptCode.includes('PAIN MANAGMENT')) {
+                        currentSpecialty = 'pain';
+                    } else if (cptCode.includes('ORTHOPEDICS')) {
+                        currentSpecialty = 'ortho';
+                    }
+                    tr.dataset.specialty = `${currentSpecialty}-header`;
+                    tr.innerHTML = `<td colspan="5" class="py-3 px-4 bg-gray-100 text-gray-800 font-bold text-md">${cptCode}</td>`;
+                    tableBody.appendChild(tr);
+                }
+                // Check for a valid data row (must have a procedure name).
+                else if (procedure) {
+                    tr.dataset.specialty = currentSpecialty;
+                    tr.innerHTML = `
+                        <td class="py-3 px-4 align-top">${procedure || ''}</td>
+                        <td class="py-3 px-4 align-top font-mono">${cptCode || ''}</td>
+                        <td class="py-3 px-4 align-top">${row['Imaging CPT /                    Medication CPT'] || ''}</td>
+                        <td class="py-3 px-4 align-top">${row['DIAGNOSIS'] || ''}</td>
+                        <td class="py-3 px-4 align-top">${row['AUTH GUIDELINES'] || ''}</td>
+                    `;
+                    tableBody.appendChild(tr);
+                }
+            });
+        }
+
+        // --- FILTERING AND SORTING ---
+
+        // A single function to handle all filtering (both specialty and search)
+        function filterTable() {
+            const searchFilter = document.getElementById("searchInput").value.toUpperCase();
+            const tableRows = document.querySelectorAll('#tableBody tr');
+            const activeSpecialty = document.querySelector('.sidebar-item.active').id.replace('-tab', '');
+            const noResultsDiv = document.getElementById('no-results');
+            let resultsFound = false;
+
+            tableRows.forEach(row => {
+                const rowSpecialty = row.dataset.specialty;
+                const isSpecialtyVisible = activeSpecialty === 'all' || rowSpecialty.startsWith(activeSpecialty);
+
+                if (isSpecialtyVisible) {
+                    const textValue = row.textContent || row.innerText;
+                    if (textValue.toUpperCase().indexOf(searchFilter) > -1) {
+                        row.style.display = ""; 
+                        resultsFound = true;
+                    } else {
+                        row.style.display = "none";
+                    }
+                } else {
+                    row.style.display = "none";
+                }
+            });
+            noResultsDiv.style.display = resultsFound ? 'none' : 'block';
+        }
+
+        // Handles clicks on the specialty sidebar
+        function filterBySpecialty(specialty) {
+            document.querySelectorAll('.sidebar-item').forEach(item => item.classList.remove('active'));
+            document.getElementById(`${specialty}-tab`).classList.add('active');
+
+            const tableTitle = document.getElementById('table-title');
+            if (specialty === 'all') tableTitle.innerText = 'All ASC Procedures';
+            if (specialty === 'pain') tableTitle.innerText = 'Pain Management Procedures';
+            if (specialty === 'ortho') tableTitle.innerText = 'Orthopedic Procedures';
+            
+            document.getElementById('searchInput').value = '';
+            filterTable();
+            if (window.innerWidth < 768) {
+                toggleSidebar(); // Close sidebar on selection on mobile
+            }
+        }
+
+        // Handles sorting the table by a specific column
+        let sortDirections = {};
+        function sortTable(columnIndex) {
+            const table = document.getElementById("dataTable");
+            const tbody = table.tBodies[0];
+            const rows = Array.from(tbody.querySelectorAll("tr"));
+            
+            const dataRows = rows.filter(row => row.getElementsByTagName("td").length > 1);
+            const headerRows = rows.filter(row => row.getElementsByTagName("td").length === 1);
+            
+            const direction = sortDirections[columnIndex] === 'asc' ? 'desc' : 'asc';
+            Object.keys(sortDirections).forEach(key => delete sortDirections[key]);
+            sortDirections[columnIndex] = direction;
+
+            dataRows.sort((a, b) => {
+                const cellA = a.cells[columnIndex].innerText.trim();
+                const cellB = b.cells[columnIndex].innerText.trim();
+                return cellA.localeCompare(cellB, undefined, {numeric: true}) * (direction === 'asc' ? 1 : -1);
+            });
+            
+            // Re-append rows, keeping headers with their sections
+            let specialtyMap = { pain: [], ortho: [] };
+            dataRows.forEach(row => {
+                if(row.dataset.specialty === 'pain') specialtyMap.pain.push(row);
+                if(row.dataset.specialty === 'ortho') specialtyMap.ortho.push(row);
+            });
+
+            tbody.innerHTML = '';
+            headerRows.forEach(header => {
+                tbody.appendChild(header);
+                if (header.dataset.specialty === 'pain-header') {
+                    specialtyMap.pain.forEach(r => tbody.appendChild(r));
+                }
+                if (header.dataset.specialty === 'ortho-header') {
+                    specialtyMap.ortho.forEach(r => tbody.appendChild(r));
+                }
+            });
+            filterTable(); // Re-apply filters after sorting
+        }
+        
+        // --- UI INTERACTIVITY ---
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('hidden');
+        }
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', function() {
+            const data = parseCSV(csvData);
+            populateTable(data);
+            filterTable(); // Apply initial filter state
+        });
+    </script>
+</body>
+</html>
